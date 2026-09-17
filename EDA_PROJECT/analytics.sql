@@ -102,3 +102,32 @@ ON fsv.customer_key= dcv.customer_key
 group by dcv.country ORDER BY sum_quantity DESC
 
 -------------------------------------------RANK ANALYSIS----------
+
+--which 5 products generate the highest revenue
+SELECT TOP 5
+dpv.product_name,
+SUM(fsv.sales_amount) AS Total_revenue
+FROM DataWarehouse.gold.fact_sales_v fsv
+LEFT JOIN DataWarehouse.gold.dim_products_v dpv
+ON fsv.product_key = dpv.product_key
+group by dpv.product_name ORDER BY Total_revenue DESC
+
+  ----------using window function----
+SELECT * FROM(
+SELECT
+dpv.product_name,
+SUM(fsv.sales_amount) AS Total_revenue,
+ROW_NUMBER() OVER(ORDER BY SUM(fsv.sales_amount) DESC) AS rn
+FROM DataWarehouse.gold.fact_sales_v fsv
+LEFT JOIN DataWarehouse.gold.dim_products_v dpv
+ON fsv.product_key = dpv.product_key
+group by dpv.product_name) AS t
+WHERE rn<=5
+--What are the 5 worst-performing products in terms of sales
+SELECT TOP 5
+dpv.product_name,
+SUM(fsv.sales_amount) AS Total_revenue
+FROM DataWarehouse.gold.fact_sales_v fsv
+LEFT JOIN DataWarehouse.gold.dim_products_v dpv
+ON fsv.product_key = dpv.product_key
+group by dpv.product_name ORDER BY Total_revenue ASC
